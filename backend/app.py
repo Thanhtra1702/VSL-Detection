@@ -24,17 +24,20 @@ tts_service = TextToSpeechService()
 stt_service = SpeechToTextService()
 
 # Khởi tạo Gemini AI và YOLO cho gesture detection
-genai.configure(api_key="AIzaSyDTJLUUe_0wdoF-DeZ97VGSjOTOYBdnAa0")
+gemini_api_key = os.getenv('GEMINI_API_KEY', '').strip()
 generation_config = {
     "temperature": 1,
     "top_p": 0.95,
     "top_k": 40,
     "max_output_tokens": 8192,
 }
-model = genai.GenerativeModel(
-    model_name="gemini-2.0-flash",  # Sử dụng model mới nhất
-    generation_config=generation_config,
-)
+model = None
+if gemini_api_key:
+    genai.configure(api_key=gemini_api_key)
+    model = genai.GenerativeModel(
+        model_name="gemini-2.0-flash",
+        generation_config=generation_config,
+    )
 
 # Dictionary để lưu trữ từ khóa phát hiện được
 detected_words = []
@@ -379,6 +382,7 @@ def health_check():
             "ELEVENLABS_API_KEY": bool(os.getenv('ELEVENLABS_API_KEY')),
             "ELEVENLABS_API_KEYS_COUNT": len([k for k in [os.getenv('ELEVENLABS_API_KEY')] + [os.getenv(f'ELEVENLABS_API_KEY_{i}') for i in range(1, 10)] if k]),
             "GOOGLE_API_KEY": bool(os.getenv('GOOGLE_API_KEY')),
+            "GEMINI_API_KEY": bool(gemini_api_key),
             "GOOGLE_APPLICATION_CREDENTIALS": bool(os.getenv('GOOGLE_APPLICATION_CREDENTIALS')),
             "TTS_ENGINE": os.getenv('TTS_ENGINE', 'auto'),
             "STT_ENGINE": os.getenv('STT_ENGINE', 'auto')
@@ -545,6 +549,9 @@ def gesture_generate_sentence():
         if not detected_words:
             return jsonify({"success": False, "error": "Chưa có từ nào được phát hiện"}), 400
         
+        if model is None:
+            return jsonify({"success": False, "error": "Chưa cấu hình GEMINI_API_KEY"}), 503
+
         # Lấy danh sách từ
         words = [w['word'] for w in detected_words]
         words_str = ', '.join(words)
