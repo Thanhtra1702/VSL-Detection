@@ -21,7 +21,7 @@ class TextToSpeechService:
         self.elevenlabs_base_url = "https://api.elevenlabs.io/v1"
         
         # Google Cloud API configuration
-        self.google_api_key = os.getenv('GOOGLE_API_KEY') or 'AIzaSyCXE0Rc7pBo5rt1e4KJ_Q3_4AEif0bKn_E'
+        self.google_api_key = os.getenv('GOOGLE_API_KEY', '').strip()
         
         # Ngôn ngữ được hỗ trợ
         self.supported_languages = {
