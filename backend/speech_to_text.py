@@ -166,7 +166,7 @@ class SpeechToTextService:
             language_code = 'vi-VN' if language == 'vi' else 'en-US'
             
             # Thực hiện nhận diện bằng Google API
-            api_key = os.getenv('GOOGLE_API_KEY') or 'AIzaSyCXE0Rc7pBo5rt1e4KJ_Q3_4AEif0bKn_E'
+            api_key = os.getenv('GOOGLE_API_KEY', '').strip()
             
             if api_key:
                 transcript = self.sr_recognizer.recognize_google(
@@ -364,7 +364,7 @@ class SpeechToTextService:
         return {
             "google_cloud": self.google_client is not None,
             "speech_recognition": True,  # Luôn có sẵn nếu được cài đặt
-            "google_api_key": bool(os.getenv('GOOGLE_API_KEY') or 'AIzaSyCXE0Rc7pBo5rt1e4KJ_Q3_4AEif0bKn_E')
+            "google_api_key": bool(os.getenv('GOOGLE_API_KEY', '').strip())
         }
 
 # Ví dụ sử dụng
